@@ -1,5 +1,5 @@
-# github.com/corazawaf/coraza/v3 v3.8.1
-## explicit; go 1.25.0
+# github.com/corazawaf/coraza/v3 v3.8.2
+## explicit; go 1.26.0
 github.com/corazawaf/coraza/v3
 github.com/corazawaf/coraza/v3/collection
 github.com/corazawaf/coraza/v3/debuglog
@@ -25,7 +25,7 @@ github.com/corazawaf/coraza/v3/internal/url
 github.com/corazawaf/coraza/v3/internal/variables
 github.com/corazawaf/coraza/v3/types
 github.com/corazawaf/coraza/v3/types/variables
-# github.com/corazawaf/libinjection-go v0.3.3
+# github.com/corazawaf/libinjection-go v0.3.7
 ## explicit; go 1.24.6
 github.com/corazawaf/libinjection-go
 # github.com/goccy/go-json v0.10.5
@@ -84,14 +84,14 @@ github.com/valllabh/ocsf-schema-golang/ocsf/v1_2_0/events/application
 github.com/valllabh/ocsf-schema-golang/ocsf/v1_2_0/events/application/enums
 github.com/valllabh/ocsf-schema-golang/ocsf/v1_2_0/objects
 github.com/valllabh/ocsf-schema-golang/ocsf/v1_2_0/objects/enums
-# golang.org/x/net v0.62.0
+# golang.org/x/net v0.64.0
 ## explicit; go 1.26.0
 golang.org/x/net/html
 golang.org/x/net/html/atom
-# golang.org/x/sync v0.24.0
+# golang.org/x/sync v0.25.0
 ## explicit; go 1.26.0
 golang.org/x/sync/singleflight
-# golang.org/x/text v0.43.0
+# golang.org/x/text v0.44.0
 ## explicit; go 1.26.0
 golang.org/x/text/internal/language
 golang.org/x/text/internal/language/compact
