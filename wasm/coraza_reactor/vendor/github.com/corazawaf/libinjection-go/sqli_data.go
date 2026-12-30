@@ -18,9 +18,9 @@ func parseQStringCore(s *sqliState, offset int) int {
 	}
 
 	ch := s.input[pos+2]
-	// the ch >127 is un-needed since
-	// we assume char is signed
-	if ch < 33 {
+	// upstream C relies on char being signed so that bytes >= 0x80 fail the
+	// ch < 33 check; Go bytes are unsigned, so check the upper bound explicitly
+	if ch < 33 || ch > 127 {
 		return parseWord(s)
 	}
 
@@ -9514,6 +9514,7 @@ var sqlKeywords = map[string]byte{
 	"_BINARY":                       't',
 	"_CP1250":                       't',
 	"_CP1251":                       't',
+	"_CP1256":                       't',
 	"_CP1257":                       't',
 	"_CP850":                        't',
 	"_CP852":                        't',
@@ -9522,6 +9523,7 @@ var sqlKeywords = map[string]byte{
 	"_DEC8":                         't',
 	"_EUCJPMS":                      't',
 	"_EUCKR":                        't',
+	"_GB18030":                      't',
 	"_GB2312":                       't',
 	"_GBK":                          't',
 	"_GEOSTD8":                      't',
@@ -9540,9 +9542,14 @@ var sqlKeywords = map[string]byte{
 	"_SJIS":                         't',
 	"_SWE7":                         't',
 	"_TIS620":                       't',
+	"_UCS2":                         't',
 	"_UJIS":                         't',
-	"_USC2":                         't',
+	"_UTF16":                        't',
+	"_UTF16LE":                      't',
+	"_UTF32":                        't',
 	"_UTF8":                         't',
+	"_UTF8MB3":                      't',
+	"_UTF8MB4":                      't',
 	"|/":                            'o',
 	"|=":                            'o',
 	"||":                            '&',

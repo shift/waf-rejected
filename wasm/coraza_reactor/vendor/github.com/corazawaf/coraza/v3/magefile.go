@@ -128,12 +128,12 @@ func Test() error {
 		return err
 	}
 
-	// Execute FTW tests with coraza.rule.no_regex_multiline as well
-	if err := sh.RunV("go", "test", "-tags=coraza.rule.no_regex_multiline", "./testing/coreruleset"); err != nil {
+	// Execute FTW tests with coraza.rule.regex_multiline (the pre-v3.9.0 @rx default) as well
+	if err := sh.RunV("go", "test", "-tags=coraza.rule.regex_multiline", "./testing/coreruleset"); err != nil {
 		return err
 	}
 
-	if err := sh.RunV("go", "test", "-tags=coraza.rule.no_regex_multiline", "-run=^TestRx", "./..."); err != nil {
+	if err := sh.RunV("go", "test", "-tags=coraza.rule.regex_multiline", "-run=^TestRx", "./..."); err != nil {
 		return err
 	}
 
@@ -221,13 +221,42 @@ func Fuzz() error {
 	for _, pkgTests := range tests {
 		for _, test := range pkgTests.tests {
 			fmt.Println("Running", test)
-			if err := sh.RunV("go", "test", "-fuzz="+test, "-fuzztime=3m", pkgTests.pkg); err != nil {
+			corpusDir := filepath.Join(pkgTests.pkg, "testdata", "fuzz", strings.TrimSuffix(test, "$"))
+			corpusBefore := countFiles(corpusDir)
+			var out strings.Builder
+			w := io.MultiWriter(os.Stdout, &out)
+			if _, err := sh.Exec(nil, w, w, "go", "test", "-fuzz="+test, "-fuzztime=3m", pkgTests.pkg); err != nil {
+				if isFuzzDeadlineFlake(out.String()) && countFiles(corpusDir) == corpusBefore {
+					fmt.Println("Ignoring spurious 'context deadline exceeded' at the end of fuzzing (https://github.com/golang/go/issues/75804)")
+					continue
+				}
 				return err
 			}
 		}
 	}
 
 	return nil
+}
+
+// isFuzzDeadlineFlake reports whether a failed fuzz run's output looks like the
+// Go toolchain bug where -fuzztime expiry is reported as "context deadline exceeded"
+// (https://github.com/golang/go/issues/75804). Output alone is not enough: a crasher
+// still being minimized when the deadline hits is written to testdata without the
+// "Failing input written to" line, so Fuzz also checks that no corpus file appeared.
+// Remove once CI runs a Go release with the fix (1.27, or the 1.26 backport tracked
+// in https://github.com/golang/go/issues/82362).
+func isFuzzDeadlineFlake(output string) bool {
+	return strings.Contains(output, "context deadline exceeded") &&
+		!strings.Contains(output, "Failing input written to")
+}
+
+// countFiles returns the number of entries in dir, or 0 if it does not exist.
+func countFiles(dir string) int {
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return 0
+	}
+	return len(entries)
 }
 
 // Doc runs godoc, access at http://localhost:6060.
